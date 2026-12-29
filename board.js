@@ -1,19 +1,48 @@
 {
-// Small sample board. Colors are the puzzle's regions; it has exactly one answer.
-const R='0000100001322113221433444',C=['#f3bccb','#f7e0a0','#a9d8e6','#b9dfc4','#f6b79c'],N=5;
-const names=['pink','yellow','blue','green','orange'];
-const B=document.getElementById('board'),S=document.getElementById('say');
-let v=Array(25).fill(0); // 0 empty, 1 cross, 2 pet
-const clash=(a,b)=>{const r=a/N|0,c=a%N,q=b/N|0,d=b%N;return r===q||c===d||R[a]===R[b]||(Math.abs(r-q)<2&&Math.abs(c-d)<2)};
-B.innerHTML=[...R].map((k,i)=>`<button type="button" data-i="${i}" style="--c:${C[k]}"></button>`).join('');
+// Small sample board. R holds each square's color. The answer is worked out from the rules, and there is exactly one.
+const R='0000100001322113221433444',N=5,COLORS=['pink','yellow','blue','green','purple'];
+const $=i=>document.getElementById(i),B=$('board'),S=$('say'),PB=[...document.querySelectorAll('#pets button')];
+const row=k=>k/N|0,col=k=>k%N;
+const why=(a,b)=>R[a]===R[b]?'color':row(a)===row(b)?'row':col(a)===col(b)?'column':Math.abs(row(a)-row(b))<2&&Math.abs(col(a)-col(b))<2?'touch':'';
+const solve=(r=0,got=[])=>{if(r===N)return got;for(let c=0;c<N;c++){const k=r*N+c;if(got.every(g=>!why(g,k))){const s=solve(r+1,[...got,k]);if(s)return s}}return null};
+const ANSWER=new Set(solve());
+let crossed=new Set(),found=new Set(),pet=PB[0].dataset,last=-1,at=0,note=null,miss=-1;
+const src=()=>`img/pet-${pet.n.toLowerCase()}.webp`;
+B.innerHTML=[...R].map((t,k)=>`<button type="button" data-k="${k}" style="--t:${t}"></button>`).join('');
 const cells=[...B.children];
-function draw(){
-  const on=v.flatMap((x,i)=>x===2?[i]:[]),bad=new Set(on.filter(a=>on.some(b=>a!==b&&clash(a,b))));
-  cells.forEach((e,i)=>{e.innerHTML=v[i]===2?'<img src="img/cat-face.webp" alt="">':v[i]?'×':'';e.classList.toggle('bad',bad.has(i));
-    e.setAttribute('aria-label',`Row ${(i/N|0)+1}, column ${i%N+1}, ${names[R[i]]}: ${['empty','crossed out','cat'][v[i]]}${bad.has(i)?', breaks a rule':''}`)});
-  S.textContent=bad.size?'Two cats clash. Check the rules.':on.length===N?'Solved! You found all five.':on.length?`${on.length} of 5 found`:'Tap once for a cross, twice for a cat.';
+// one thing about the app for every pet found
+const NEWS=[
+  n=>[`You found ${n}!`,'In the app, you can create a pet of your own in any color you like. Yes, even pink.'],
+  n=>[`There is ${n} again!`,'Have a pet at home? Add a photo in the app to find its cartoon look-alike.'],
+  n=>['Three found!','In the app, you give your pet a name, and you can change its look whenever you want.'],
+  n=>['Just one to go!',"Toys and treats hide on the app's boards too. Collect them to furnish your pet's rooms."],
+  n=>['You found all five!',`${n} is impressed. In the app, the boards get bigger as you go.`]];
+const WRONG={color:n=>`${n} is already in this color.`,row:n=>`${n} is already in this row.`,column:n=>`${n} is already in this column.`,touch:n=>`This square touches one where you found ${n}.`};
+function draw(k){
+  const e=cells[k],f=found.has(k),x=crossed.has(k);
+  e.innerHTML=f?`<img class="pet" src="${src()}" alt="">`:x?'<img class="x" src="img/cross.webp" alt="">':'';
+  e.classList.toggle('found',f);
+  e.setAttribute('aria-label',`Row ${row(k)+1}, column ${col(k)+1}, ${COLORS[R[k]]}: ${f?pet.n:x?'crossed out':'empty'}`);
 }
-B.onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;v[i]=(v[i]+1)%3;draw()}};
-document.getElementById('again').onclick=()=>{v.fill(0);draw()};
-draw();
+function say(){
+  const [t,m]=note?note(pet.n):[`${pet.n} the ${pet.k} is hiding`,'Tap once to cross a square out. Tap twice to find your pet.'];
+  S.innerHTML=`<img src="${src()}" alt=""><p><b>${t}</b>${m}</p>`;S.classList.remove('new');void S.offsetWidth;S.classList.add('new');
+  $('count').textContent=`${found.size} of ${N} found`;$('again').textContent=found.size===N?'Play again':'Start over';
+}
+function tryPet(k){
+  if(ANSWER.has(k)){crossed.delete(k);found.add(k);draw(k);note=NEWS[found.size-1];return say()}
+  // never place a wrong pet: cross the square out and say why
+  const g=[...found].find(f=>why(f,k)),w=g===undefined?'':why(g,k);
+  crossed.add(k);draw(k);cells[k].classList.remove('no');void cells[k].offsetWidth;cells[k].classList.add('no');
+  note=n=>['Not this one',(w?WRONG[w](n):`${n} is not hiding here.`)+' We crossed it out for you.'];say();
+}
+B.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,t=Date.now();if(found.has(k)||(k===miss&&t-at<450))return;
+  if(last===k&&t-at<450){last=-1;at=t;miss=k;return tryPet(k)}
+  last=k;at=t;miss=-1;crossed.has(k)?crossed.delete(k):crossed.add(k);draw(k);
+};
+function pick(b){pet=b.dataset;PB.forEach(x=>x.setAttribute('aria-pressed',x===b));cells.forEach((_,k)=>draw(k));say()}
+PB.forEach(b=>b.onclick=()=>pick(b));
+$('again').onclick=()=>{crossed.clear();found.clear();note=null;last=-1;cells.forEach((_,k)=>draw(k));say()};
+pick(PB[0]);
 }
