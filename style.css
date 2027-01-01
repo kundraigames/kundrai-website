@@ -94,4 +94,4 @@ footer .in{display:flex;justify-content:space-between;align-items:center;gap:4px
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#tiles i{transition:none}}
 .logo b{font-weight:500;color:#008fbd}
 .title h1{font-size:clamp(32px,3.4vw,42px);text-wrap:wrap}.title .lead{max-width:none;text-wrap:pretty}
-@media(max-width:760px){.rhead{grid-template-columns:minmax(0,1fr);margin-bottom:22px}#ktext{min-height:3.3em}.room,.wide{margin-inline:calc(-1*max(20px,4vw));border-radius:0}#say{min-height:204px}}
+@media(max-width:760px){.rhead{grid-template-columns:minmax(0,1fr);margin-bottom:22px}#ktext{min-height:3.3em}.room,.wide{margin-inline:calc(-1*max(20px,4vw));border-radius:0}#say{min-height:204px}.room .dot{width:44px;height:44px;margin:-22px}}
