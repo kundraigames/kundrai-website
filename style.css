@@ -32,6 +32,22 @@ nav a:hover,nav a[aria-current]{text-decoration:underline;text-underline-offset:
 #tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,.7vw,9px);max-width:520px;width:100%;margin-left:auto}
 #tiles i{aspect-ratio:1;border-radius:22%;background:var(--c);box-shadow:inset 0 2px 0 #ffffff8c,inset 0 -3px 0 #17323f14;transition:background-color .7s ease}
 .shot{border-radius:24px;overflow:hidden}.shot img{width:100%}
+.wide{margin-top:clamp(32px,4vw,52px)}
+/* rooms */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(36px,7vw,96px);align-items:end;margin-bottom:28px}
+#kitchen{margin-top:clamp(64px,8vw,104px);scroll-margin-top:20px}#ktext{min-height:3.3em}
+.room{position:relative;overflow:hidden;border-radius:24px;aspect-ratio:1755/1000;background:#f3dcc4}
+.room>img{position:absolute}.room>img:first-child{inset:0;width:100%;height:100%;object-fit:cover}
+.room .body{left:47.5%;bottom:8.5%;height:46%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 6px 5px #4a2a1838)}
+.room .thing{max-width:none;animation:land .5s ease-out backwards}
+.room .dot{position:absolute;width:56px;height:56px;margin:-28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.room .dot::before{content:"";width:26px;height:26px;border-radius:50%;background:#2fae63;border:4px solid #fff;box-shadow:0 2px 8px #0005;animation:glow 1.6s infinite}
+.room .dot:hover::before{background:#1f8f4e}.room .dot:focus-visible{outline-color:#fff;border-radius:50%;box-shadow:0 0 0 5px var(--sea)}
+@keyframes glow{50%{box-shadow:0 2px 8px #0005,0 0 0 12px #2fae6352}}
+@keyframes land{from{transform:translateY(-16%) scale(.86);opacity:0}65%{transform:translateY(0) scale(1.05);opacity:1}}
+.rbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}#rtabs{display:flex;gap:8px;flex-wrap:wrap}
+.rbar button{min-height:46px;padding:8px 20px;border:1px solid var(--ink);border-radius:12px;background:none;color:var(--ink);font:500 16px Figtree,sans-serif;cursor:pointer}.rbar [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+#flip{min-width:150px}#rnote{margin-top:14px;min-height:1.65em}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:40px}
 .three p{margin-top:10px;color:var(--soft)}
 .close{border-top:1px solid var(--line);padding-block:clamp(40px,5vw,64px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -53,9 +69,10 @@ nav a:hover,nav a[aria-current]{text-decoration:underline;text-underline-offset:
 #board .found{cursor:default}#board .no{animation:no .4s}
 @keyframes pop{from{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}}
 @keyframes no{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-#say{display:flex;gap:14px;align-items:center;min-height:122px;margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff;line-height:1.45;font-size:16px}
-#say img{width:58px;height:58px;object-fit:contain;flex:none}#say b{display:block;font-weight:600}#say.new img{animation:pop .3s ease-out}
-@media(prefers-reduced-motion:reduce){#board *,#say *,#board .no{animation:none!important}#pets button{transition:none}}
+#say{min-height:180px;margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff;line-height:1.45;font-size:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.line{display:flex;gap:14px;align-items:center}.line img{width:58px;height:58px;object-fit:contain;flex:none}#say b{display:block;font-weight:600}#say.new .line img{animation:pop .3s ease-out}
+.got{display:flex;align-items:center;gap:6px;min-height:48px;padding-top:10px;border-top:1px solid var(--line);color:var(--soft)}.got img{width:32px;height:32px;object-fit:contain}.got a{margin-left:auto;font-weight:500;padding-block:8px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#board *,#say *,#board .no,.room *,.room .dot::before{animation:none!important}#pets button{transition:none}}
 .toyfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}.toyfoot p{margin:0;line-height:1.4}
 .toyfoot button{min-height:44px;padding:8px 18px;border:1px solid var(--ink);border-radius:12px;background:none;color:var(--ink);font:500 16px Figtree,sans-serif;cursor:pointer;flex:none}
 form{display:grid;gap:20px}
@@ -77,3 +94,4 @@ footer .in{display:flex;justify-content:space-between;align-items:center;gap:4px
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#tiles i{transition:none}}
 .logo b{font-weight:500;color:#008fbd}
 .title h1{font-size:clamp(32px,3.4vw,42px);text-wrap:wrap}.title .lead{max-width:none;text-wrap:pretty}
+@media(max-width:760px){.rhead{grid-template-columns:minmax(0,1fr);margin-bottom:22px}#ktext{min-height:3.3em}.room,.wide{margin-inline:calc(-1*max(20px,4vw));border-radius:0}#say{min-height:204px}}
